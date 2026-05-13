@@ -52,7 +52,7 @@
     "prettier": "^3.2.5",
     "sass": "^1.72.0",
     "unplugin-auto-import": "^0.17.5",
-    "unplugin-vue-components": "^0.26.0",
+    "unplugin-vue-components": "^32.0.0",
     "workbox-window": "^7.0.0"
   }
 }
