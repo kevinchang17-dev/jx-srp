@@ -40,7 +40,7 @@
     "typescript": "^5.4.3",
     "vite": "^5.2.6",
     "vite-plugin-pwa": "^0.19.7",
-    "vitest": "^1.4.0",
+    "vitest": "^4.1.6",
     "vue-tsc": "^2.0.7",
     "eslint": "^9.0.0",
     "eslint-plugin-vue": "^9.24.0",
