@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # ===== Stage 2: Nginx Serve =====
-FROM nginx:1.27-alpine AS runner
+FROM nginx:1.31-alpine AS runner
 
 # 移除預設站台
 RUN rm /etc/nginx/conf.d/default.conf
