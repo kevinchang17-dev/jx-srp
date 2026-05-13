@@ -1,0 +1,87 @@
+# =====================================================================
+# JX SRP - .gitignore
+# =====================================================================
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+*.egg
+dist/
+build/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ---------- Node / Frontend ----------
+node_modules/
+.npm/
+.yarn/
+.pnp.*
+dist/
+dist-ssr/
+.vite/
+.vitest/
+coverage/
+*.local
+.eslintcache
+.stylelintcache
+
+# ---------- IDE / Editor ----------
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ---------- OS ----------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ---------- 環境變數 / 機密 ----------
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+
+# ---------- Docker ----------
+docker-compose.override.yml
+
+# ---------- 日誌 / 暫存 ----------
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# ---------- 編譯產物 ----------
+*.bak
+*.tmp

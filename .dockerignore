@@ -1,0 +1,52 @@
+# 根目錄 .dockerignore - 縮小 build context
+# 服務各自的 Dockerfile 仍會用 backend/.dockerignore 與 frontend/.dockerignore
+
+# Git / CI
+.git/
+.gitignore
+.github/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 文件 / 規格
+docs/
+*.md
+!README.md
+
+# 環境變數
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Docker
+docker-compose*.yml
+docker-compose.override.yml
+
+# 編譯產物
+build/
+dist/
+*.log

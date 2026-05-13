@@ -1,0 +1,194 @@
+# JX SRP - Docker Compose 服務定義
+# 用法：
+#   docker compose up -d                          # 啟動預設 profile（db/redis/backend/frontend）
+#   docker compose --profile worker up -d         # 加上 worker 與 scheduler
+#   docker compose --profile worker --profile default up -d
+#
+# 注意：本檔不再宣告 version 欄位（Compose v2+ 已淘汰）。
+
+name: jx-srp
+
+services:
+  # ---------------------------------------------------------------
+  # PostgreSQL 資料庫
+  # ---------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: jxsrp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jxsrp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jxsrp_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-jxsrp}
+      TZ: Asia/Taipei
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - jxsrp-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jxsrp} -d ${POSTGRES_DB:-jxsrp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------------
+  # Redis 快取與 Celery broker
+  # ---------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: jxsrp-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    networks:
+      - jxsrp-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  # ---------------------------------------------------------------
+  # Backend - FastAPI (uvicorn)
+  # ---------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: jxsrp-backend:latest
+    container_name: jxsrp-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://jxsrp:jxsrp_dev_password@db:5432/jxsrp}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/.venv
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    networks:
+      - jxsrp-net
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ---------------------------------------------------------------
+  # Celery Worker（需 --profile worker 才會啟動）
+  # ---------------------------------------------------------------
+  worker:
+    image: jxsrp-backend:latest
+    container_name: jxsrp-worker
+    restart: unless-stopped
+    profiles: ["worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://jxsrp:jxsrp_dev_password@db:5432/jxsrp}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      backend:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/.venv
+    networks:
+      - jxsrp-net
+    command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=info"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.tasks.celery_app inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ---------------------------------------------------------------
+  # Celery Beat scheduler（需 --profile worker 才會啟動）
+  # ---------------------------------------------------------------
+  scheduler:
+    image: jxsrp-backend:latest
+    container_name: jxsrp-scheduler
+    restart: unless-stopped
+    profiles: ["worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://jxsrp:jxsrp_dev_password@db:5432/jxsrp}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      backend:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/.venv
+    networks:
+      - jxsrp-net
+    command: ["celery", "-A", "app.tasks.celery_app", "beat", "--loglevel=info"]
+
+  # ---------------------------------------------------------------
+  # Frontend - Vue 3 + Vite，預設使用 nginx 出版 production build
+  # 開發模式請於 docker-compose.override.yml 覆寫為 vite dev server
+  # ---------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: jxsrp-frontend:latest
+    container_name: jxsrp-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+      VITE_LINE_LIFF_ID: ${VITE_LINE_LIFF_ID:-}
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - jxsrp-net
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+# ---------------------------------------------------------------
+# Networks & Volumes
+# ---------------------------------------------------------------
+networks:
+  jxsrp-net:
+    driver: bridge
+
+volumes:
+  db_data:
+    name: jxsrp_db_data
+  redis_data:
+    name: jxsrp_redis_data
+  backend_venv:
+    name: jxsrp_backend_venv

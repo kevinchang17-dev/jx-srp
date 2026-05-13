@@ -1,0 +1,52 @@
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+.eggs
+.Python
+
+# Virtual envs
+.venv
+venv
+env
+.python-version
+
+# 測試 / 覆蓋率
+.pytest_cache
+.coverage
+.coverage.*
+htmlcov
+.mypy_cache
+.ruff_cache
+
+# IDE
+.vscode
+.idea
+*.swp
+.DS_Store
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# 環境變數
+.env
+.env.*
+!.env.example
+
+# 文件 / 輸出
+*.log
+logs/
+dist/
+build/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# CI
+.github

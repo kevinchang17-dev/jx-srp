@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node
+node_modules
+.npm
+.eslintcache
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Build
+dist
+dist-ssr
+*.local
+dev-dist
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Test
+coverage
+.nyc_output
+
+# PWA generated
+sw.js
+workbox-*.js
+registerSW.js
+
+# Auto generated types
+src/auto-imports.d.ts
+src/components.d.ts
+
+# OS
+Thumbs.db
