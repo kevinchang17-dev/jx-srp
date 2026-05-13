@@ -85,3 +85,7 @@ temp/
 # ---------- 編譯產物 ----------
 *.bak
 *.tmp
+
+# ---------- Claude Code 本地設定 ----------
+# 工具權限與個人偏好，不應同步至遠端
+.claude/settings.local.json
